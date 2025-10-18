@@ -2,9 +2,9 @@
 min_version = "v1.12.1"
 
 [project]
-type = 'workspace'
-projects_root_path = 'projects'
+type = 'SmartChain'
+projects_root_path = 'contract'
 
 [generate.devcontainer]
 description = "Generate a default 'devcontainer.json' configuration that pre-installs algokit and launches Algorand sandbox as part of codespace container provisioning."
-path = ".algokit/generators/create-devcontainer"
+path = "smart_contracts/smart_chain/deploy_config.py"

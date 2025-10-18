@@ -1,44 +1,45 @@
-import logging
+# smart_contracts/smart_chain/deploy_config.py
+"""
+This deployment script configures how your tutoring platform smart contract
+is deployed to the Algorand network using AlgoKit.
+"""
 
-import algokit_utils
+from algokit_utils import AlgorandClient
+from algokit_utils.accounts import get_localnet_default_account
+from algokit_utils.deploy import AppDeployParams, DeploymentMode
+from smart_contracts.smart_chain.contract import approval, clear
 
-logger = logging.getLogger(__name__)
 
+def deploy(client: AlgorandClient):
+    """
+    Deploys the tutoring platform smart contract.
 
-# define deployment behaviour based on supplied app spec
-def deploy() -> None:
-    from smart_contracts.artifacts.smart_chain.smart_chain_client import (
-        HelloArgs,
-        SmartChainFactory,
+    - Uses the approval() and clear() programs defined in contract.py
+    - Prints the deployed app ID and address
+    - Runs automatically when you call: algokit project deploy
+    """
+
+    # The creator account (the one deploying the contract)
+    creator = get_localnet_default_account(client)
+
+    print("Deploying TutoringPlatform smart contract...")
+
+    # Define how the app should be deployed
+    app_spec = AppDeployParams(
+        approval_program=approval(),
+        clear_program=clear(),
+        version=8,
+        updatable=True,
+        deletable=True,
+        deploy_time_params=None,
+        mode=DeploymentMode.CREATE,
     )
 
-    algorand = algokit_utils.AlgorandClient.from_environment()
-    deployer_ = algorand.account.from_environment("DEPLOYER")
+    # Deploy the app
+    app = client.deploy_app(app_spec, sender=creator)
 
-    factory = algorand.client.get_typed_app_factory(
-        SmartChainFactory, default_sender=deployer_.address
-    )
+    print(f"✅ TutoringPlatform deployed successfully!")
+    print(f"   App ID: {app.app_id}")
+    print(f"   App Address: {app.app_address}")
 
-    app_client, result = factory.deploy(
-        on_update=algokit_utils.OnUpdate.AppendApp,
-        on_schema_break=algokit_utils.OnSchemaBreak.AppendApp,
-    )
-
-    if result.operation_performed in [
-        algokit_utils.OperationPerformed.Create,
-        algokit_utils.OperationPerformed.Replace,
-    ]:
-        algorand.send.payment(
-            algokit_utils.PaymentParams(
-                amount=algokit_utils.AlgoAmount(algo=1),
-                sender=deployer_.address,
-                receiver=app_client.app_address,
-            )
-        )
-
-    name = "world"
-    response = app_client.send.hello(args=HelloArgs(name=name))
-    logger.info(
-        f"Called hello on {app_client.app_name} ({app_client.app_id}) "
-        f"with name={name}, received: {response.abi_return}"
-    )
+    return app
