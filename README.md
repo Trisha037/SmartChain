@@ -9,10 +9,6 @@ Key tech stack: Python AlgoKit for smart contract development and deployment, Fa
 Target audience: Tutors seeking secure, low-fee promotion and reputation building; students needing a reliable way to discover and book verified educators globally.
 
 
-![Screenshot 1 Placeholder](assets/screenshot1.png)  
-![Screenshot 2 Placeholder](assets/screenshot2.png)  
-![Screenshot 3 Placeholder](assets/screenshot3.png) 
-![Screenshot 4 Placeholder](assets/screenshot4.png) 
 
 ---
 
